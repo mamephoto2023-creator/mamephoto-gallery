@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fffaf3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="まめフォト">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>mame photo — まめ便</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --bg:       #fffaf3;
+  --bg-soft:  #f7efe4;
+  --card:     #ffffff;
+  --accent:   #c8a77a;
+  --accent-d: #a07d50;
+  --accent-l: #f0e4cf;
+  --text:     #3f342b;
+  --sub:      #8b7b6b;
+  --faint:    #b8a898;
+  --border:   #eadfce;
+  --border2:  #d8c9b4;
+  --pink:     #d48a8a;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; scroll-behavior: smooth; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; font-weight: 400; line-height: 1.7; min-height: 100vh; }
+.mincho { font-family: 'Shippori Mincho', serif; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ===== ADMIN LAYOUT ===== */
+.admin-wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+/* ===== CUSTOMER LAYOUT ===== */
+.customer-wrap { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+
+/* ===== TOP NAV ===== */
+.top-nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 14px;
+  position: sticky; top: 0; z-index: 50;
+}
+.top-nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo { font-family: 'Shippori Mincho', serif; font-size: 20px; color: var(--accent-d); letter-spacing: .06em; }
+.nav-title { font-size: 14px; color: var(--sub); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; border: none;
+  font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 500;
+  cursor: pointer; transition: all .16s; letter-spacing: .04em; white-space: nowrap;
+}
+.btn-main  { background: var(--accent); color: #fff; }
+.btn-main:hover  { background: var(--accent-d); }
+.btn-main:active { transform: scale(.97); }
+.btn-sub   { background: transparent; border: 1.5px solid var(--border2); color: var(--text); }
+.btn-sub:hover   { background: var(--bg-soft); border-color: var(--accent); }
+.btn-outline { background: transparent; border: 1.5px solid var(--accent); color: var(--accent-d); }
+.btn-outline:hover { background: var(--accent-l); }
+.btn-sm { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.btn-full { width: 100%; }
+.btn-back {
+  background: none; border: none; color: var(--sub); cursor: pointer;
+  font-size: 14px; font-family: 'Noto Sans JP', sans-serif;
+  display: inline-flex; align-items: center; gap: 4px; padding: 0;
+}
+.btn-back:hover { color: var(--text); }
+
+/* ===== FORM PARTS ===== */
+.fg { margin-bottom: 20px; }
+.fg label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 6px; font-weight: 500; }
+.fg input, .fg textarea, .fg select {
+  width: 100%; padding: 12px 14px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--r-md); color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 400;
+  outline: none; transition: border-color .14s; line-height: 1.6;
+}
+.fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--accent); background: var(--card); }
+.fg input::placeholder, .fg textarea::placeholder { color: var(--faint); }
+.fg textarea { resize: vertical; min-height: 88px; }
+.fg-hint { font-size: 13px; color: var(--faint); margin-top: 5px; line-height: 1.6; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 24px 20px;
+}
+.card + .card { margin-top: 14px; }
+
+/* ===== DIVIDER ===== */
+.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ===== BADGE ===== */
+.badge { display: inline-block; font-size: 12px; padding: 3px 12px; border-radius: 999px; }
+.badge-accent { background: var(--accent-l); color: var(--accent-d); border: 1px solid var(--border); }
+
+/* ===== TIP ===== */
+.tip {
+  background: var(--bg-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 12px 14px; font-size: 14px; color: var(--sub); line-height: 1.8;
+}
+.tip code { font-family: monospace; font-size: 12px; color: var(--accent-d); background: var(--accent-l); padding: 1px 5px; border-radius: 4px; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff;
+  font-size: 14px; padding: 10px 22px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 200; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.fu { animation: fadeUp .3s ease both; }
+
+/* ===========================================
+   HOME SCREEN
+=========================================== */
+.home-hero {
+  text-align: center; padding: 40px 16px 28px;
+}
+.home-logo { font-family: 'Shippori Mincho', serif; font-size: 30px; color: var(--accent-d); display: block; margin-bottom: 6px; letter-spacing: .08em; }
+.home-tagline { font-size: 13px; color: var(--faint); letter-spacing: .18em; margin-bottom: 20px; }
+.home-divider { width: 36px; height: 1px; background: var(--border2); margin: 0 auto; }
+
+.cases-section { max-width: 1100px; margin: 0 auto; padding: 0 16px 80px; }
+.cases-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.cases-header h2 { font-size: 16px; font-weight: 500; color: var(--text); }
+
+.cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 640px)  { .cases-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px)  { .cases-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.case-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
+  transition: box-shadow .18s, transform .18s;
+}
+.case-card:hover { box-shadow: 0 4px 20px rgba(200,167,122,.18); transform: translateY(-2px); }
+.case-card:active { transform: scale(.98); }
+.case-thumb { width: 100%; aspect-ratio: 4/3; background: var(--bg-soft); overflow: hidden; position: relative; }
+.case-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+.case-card:hover .case-thumb img { transform: scale(1.05); }
+.case-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: 'Shippori Mincho', serif; font-size: 32px; color: var(--border2); }
+.case-info { padding: 12px 14px 14px; }
+.case-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case-meta { font-size: 12px; color: var(--faint); }
+
+.new-case-card {
+  background: transparent; border: 1.5px dashed var(--border2);
+  border-radius: var(--r-lg); min-height: 150px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; transition: border-color .16s;
+}
+.new-case-card:hover { border-color: var(--accent); background: var(--accent-l); }
+.new-case-plus { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--faint); }
+.new-case-label { font-size: 13px; color: var(--faint); letter-spacing: .06em; }
+
+/* ===========================================
+   ADMIN EDIT SCREEN
+=========================================== */
+.edit-layout { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px; }
+@media (min-width: 860px) {
+  .edit-layout { display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+}
+
+.edit-title { font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.edit-date  { font-size: 14px; color: var(--faint); margin-bottom: 20px; }
+
+.sec-label { font-size: 14px; font-weight: 500; color: var(--sub); margin-bottom: 10px; display: block; letter-spacing: .04em; }
+.row-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+
+.add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.add-row input { flex: 1; padding: 10px 12px; font-size: 16px; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-family: 'Noto Sans JP', sans-serif; outline: none; }
+.add-row input:focus { border-color: var(--accent); }
+.add-row input::placeholder { color: var(--faint); }
+.add-row input.short { width: 100px; flex: none; }
+
+.photo-list { margin-bottom: 16px; }
+.photo-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.p-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--bg-soft); flex-shrink: 0; }
+.p-info { flex: 1; overflow: hidden; }
+.p-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-id   { font-size: 11px; color: var(--faint); margin-top: 1px; }
+.del-btn { background: none; border: none; color: var(--faint); cursor: pointer; font-size: 18px; padding: 4px 8px; transition: color .14s; flex-shrink: 0; }
+.del-btn:hover { color: var(--pink); }
+
+.url-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px 14px; font-size: 13px; font-family: monospace; color: var(--sub); word-break: break-all; margin-bottom: 10px; line-height: 1.6; }
+
+/* ===========================================
+   CUSTOMER SCREEN
+=========================================== */
+.customer-page { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); }
+
+/* ヒーロー */
+.c-hero { text-align: center; padding: 36px 16px 28px; }
+.c-logo  { font-family: 'Shippori Mincho', serif; font-size: 16px; color: var(--accent-d); letter-spacing: .16em; display: block; margin-bottom: 14px; }
+.c-catch { font-family: 'Shippori Mincho', serif; font-size: 26px; color: var(--text); line-height: 1.5; margin-bottom: 8px; }
+@media (min-width: 480px) { .c-catch { font-size: 30px; } }
+.c-sub   { font-size: 15px; color: var(--sub); margin-bottom: 20px; }
+
+/* 表紙サムネ */
+.c-cover { width: 100%; max-width: 420px; margin: 0 auto 28px; aspect-ratio: 4/3; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-soft); box-shadow: 0 6px 30px rgba(200,167,122,.2); }
+.c-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* お届け情報カード */
+.delivery-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 24px 20px; margin-bottom: 16px;
+}
+.delivery-title { font-family: 'Shippori Mincho', serif; font-size: 22px; color: var(--text); margin-bottom: 16px; }
+.delivery-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; }
+.delivery-row:last-child { border-bottom: none; }
+.delivery-label { color: var(--sub); width: 88px; flex-shrink: 0; font-size: 15px; }
+.delivery-value { color: var(--text); font-weight: 500; }
+
+/* 保存期限カード */
+.expiry-card {
+  background: #fff8f0; border: 1.5px solid #f0d4a8;
+  border-radius: var(--r-lg); padding: 20px;
+  margin-bottom: 16px; text-align: center;
+}
+.expiry-label { font-size: 13px; color: var(--sub); letter-spacing: .08em; margin-bottom: 6px; }
+.expiry-date  { font-family: 'Shippori Mincho', serif; font-size: 24px; color: #a07030; margin-bottom: 6px; }
+.expiry-note  { font-size: 14px; color: var(--sub); line-height: 1.7; }
+
+/* メッセージカード */
+.msg-card { background: var(--bg-soft); border-radius: var(--r-lg); padding: 22px 20px; margin-bottom: 20px; }
+.msg-from { font-size: 13px; color: var(--faint); margin-bottom: 8px; letter-spacing: .08em; }
+.msg-body { font-size: 16px; color: var(--text); line-height: 2; }
+
+/* パスワードセクション */
+.pw-section { padding: 0 0 24px; }
+.pw-title { font-family: 'Shippori Mincho', serif; font-size: 20px; color: var(--text); margin-bottom: 6px; }
+.pw-note  { font-size: 14px; color: var(--sub); margin-bottom: 16px; line-height: 1.7; }
+.pw-input-wrap { display: flex; gap: 8px; }
+.pw-input {
+  flex: 1; min-height: 54px; padding: 0 16px;
+  border: 1.5px solid var(--border2); border-radius: var(--r-md);
+  background: var(--card); font-size: 18px; color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif; outline: none; letter-spacing: .1em;
+  transition: border-color .14s;
+}
+.pw-input:focus { border-color: var(--accent); }
+.pw-input::placeholder { color: var(--faint); letter-spacing: .04em; font-size: 15px; }
+
+/* ギャラリー */
+.gallery-section { padding: 0 0 32px; }
+.gallery-header { margin-bottom: 16px; }
+.gallery-header h2 { font-family: 'Shippori Mincho', serif; font-size: 22px; color: var(--text); margin-bottom: 4px; }
+.gallery-count { font-size: 14px; color: var(--faint); }
+
+.photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+@media (min-width: 600px) { .photo-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 800px) { .photo-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.photo-item { aspect-ratio: 1; border-radius: var(--r-md); overflow: hidden; background: var(--bg-soft); position: relative; cursor: pointer; }
+.photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.photo-item:hover img { transform: scale(1.05); }
+.photo-overlay {
+  position: absolute; inset: 0; background: rgba(63,52,43,0);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 10px; transition: background .2s;
+}
+.photo-item:hover .photo-overlay { background: rgba(63,52,43,.3); }
+.photo-dl {
+  opacity: 0; background: rgba(255,255,255,.9); border: none; border-radius: 999px;
+  color: var(--text); font-size: 13px; padding: 6px 16px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 500; transition: opacity .18s;
+}
+.photo-item:hover .photo-dl { opacity: 1; }
+/* スマホではホバー不要なので常に表示 */
+@media (hover: none) {
+  .photo-overlay { background: linear-gradient(to top, rgba(63,52,43,.4) 0%, transparent 60%); }
+  .photo-dl { opacity: 1; }
+}
+
+/* ライトボックス */
+#lightbox {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(30,20,10,.92);
+  align-items: center; justify-content: center; padding: 16px;
+}
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 100%; max-height: 80vh; border-radius: var(--r-md); object-fit: contain; }
+.lb-close {
+  position: fixed; top: calc(env(safe-area-inset-top,0px) + 16px); right: 16px;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: none; cursor: pointer;
+  color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
+}
+.lb-dl {
+  position: fixed; bottom: calc(env(safe-area-inset-bottom,0px) + 24px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent); color: #fff; border: none;
+  padding: 14px 32px; border-radius: 999px; font-size: 16px; font-weight: 500;
+  cursor: pointer; font-family: 'Noto Sans JP', sans-serif; white-space: nowrap;
+}
+
+.c-footer { text-align: center; padding: 24px 0 12px; }
+.c-footer-logo { font-family: 'Shippori Mincho', serif; font-size: 16px; color: var(--accent-d); display: block; margin-bottom: 4px; }
+.c-footer-sub  { font-size: 12px; color: var(--faint); letter-spacing: .14em; }
+
+
+/* ===========================================
+   CUSTOMER SCREEN — REDESIGN
+   "Your little story is ready."
+=========================================== */
+
+/* ページ全体 — Latte風ナチュラルトーン */
+#screen-customer {
+  background: #f8f5f0;
+  min-height: 100vh;
+}
+.c-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 24px calc(env(safe-area-inset-bottom,0px) + 60px);
+}
+
+/* ── ファーストビュー ── */
+.c-fv {
+  padding: calc(env(safe-area-inset-top,0px) + 44px) 0 0;
+  text-align: center;
+}
+.c-fv-brand {
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  font-size: 13px; font-weight: 300; font-style: italic;
+  letter-spacing: .28em; color: #a08c78;
+  display: block; margin-bottom: 24px;
+}
+.c-fv-en {
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  font-size: 14px; font-weight: 300; font-style: italic;
+  letter-spacing: .14em; color: #b09a86;
+  display: block; margin-bottom: 16px;
+}
+.c-fv-ja {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 400; color: #2e2420;
+  line-height: 1.65; letter-spacing: .06em;
+  margin-bottom: 12px;
+}
+.c-fv-sub {
+  font-size: 14px; color: #9a8a7e;
+  letter-spacing: .1em; line-height: 1.8;
+  margin-bottom: 40px;
+}
+
+/* ── メイン写真 ── */
+.c-main-photo {
+  width: calc(100% + 48px);
+  margin-left: -24px;
+  border-radius: 0;
+  overflow: hidden; background: #ddd5c8;
+  margin-bottom: 52px;
+}
+.c-main-photo img {
+  width: 100%; display: block;
+  aspect-ratio: 3/2; object-fit: cover;
+}
+
+/* ── セクション共通 ── */
+.c-section {
+  margin-bottom: 48px;
+}
+.c-section-en {
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  font-size: 11px; font-weight: 300; font-style: italic;
+  letter-spacing: .28em; color: #b09a86;
+  display: block; margin-bottom: 8px; text-align: center;
+}
+.c-section-ja {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 17px; font-weight: 400; color: #2e2420;
+  letter-spacing: .1em; margin-bottom: 22px;
+  text-align: center;
+}
+
+/* ── お届け内容 ── */
+.c-details {
+  background: transparent;
+}
+.c-detail-row {
+  display: flex; gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e4ddd4;
+  align-items: baseline;
+}
+.c-detail-row:first-child { border-top: 1px solid #e4ddd4; }
+.c-detail-label {
+  font-size: 11px; color: #b09a86;
+  letter-spacing: .14em; min-width: 80px; flex-shrink: 0;
+  padding-top: 2px;
+}
+.c-detail-value {
+  font-size: 16px; color: #2e2420; font-weight: 400;
+  line-height: 1.6;
+}
+
+/* ── 保存期限 ── */
+.c-expiry-wrap {
+  background: #f0ebe3;
+  border-radius: 4px;
+  padding: 28px 24px;
+  text-align: center;
+}
+.c-expiry-date-text {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 24px; color: #6e5840;
+  letter-spacing: .06em; margin-bottom: 12px;
+  display: block;
+}
+.c-expiry-note {
+  font-size: 13px; color: #8a7a68;
+  line-height: 2;
+}
+
+/* ── メッセージ ── */
+.c-message-wrap {
+  text-align: center;
+  padding: 0;
+}
+.c-message-from {
+  font-size: 11px; color: #b09a86;
+  letter-spacing: .18em; margin-bottom: 16px;
+  display: block;
+}
+.c-message-body {
+  font-size: 16px; color: #3a2e24;
+  line-height: 2.4;
+}
+
+/* ── パスワード ── */
+.c-pw-wrap {
+  background: #f0ebe3;
+  border-radius: 4px;
+  padding: 32px 24px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.c-pw-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px; font-style: italic;
+  letter-spacing: .24em; color: #b09a86;
+  display: block; margin-bottom: 8px;
+}
+.c-pw-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 20px; color: #2e2420;
+  margin-bottom: 8px;
+}
+.c-pw-note {
+  font-size: 14px; color: #9a8a7e;
+  margin-bottom: 24px; line-height: 1.8;
+}
+.c-pw-row { display: flex; gap: 8px; }
+.c-pw-input {
+  flex: 1; min-height: 54px; padding: 0 18px;
+  border: 1px solid #d4c8b8; border-radius: 4px;
+  background: #fff; font-size: 17px; color: #2e2420;
+  font-family: 'Noto Sans JP', sans-serif;
+  outline: none; transition: border-color .15s; letter-spacing: .1em;
+}
+.c-pw-input:focus { border-color: #a08c78; }
+.c-pw-input::placeholder { color: #c4b8a8; font-size: 14px; letter-spacing: .04em; }
+.c-pw-error { font-size: 13px; color: #b06050; margin-top: 12px; display: none; }
+
+/* ── CTAボタン ── */
+.c-cta-wrap {
+  padding: 12px 0 48px;
+}
+.c-cta-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 58px;
+  background: #8c7660; color: #fff;
+  border: none; border-radius: 4px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 16px; font-weight: 400;
+  letter-spacing: .12em; cursor: pointer;
+  transition: background .18s, transform .12s;
+}
+.c-cta-btn:hover { background: #6e5840; }
+.c-cta-btn:active { transform: scale(.98); }
+.c-cta-arrow {
+  font-size: 18px; opacity: .7;
+}
+
+/* ── ギャラリーエリア ── */
+.c-gallery-wrap { padding-top: 8px; }
+.c-photo-grid-new {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-bottom: 32px;
+  margin-left: -24px;
+  width: calc(100% + 48px);
+}
+@media (min-width: 540px) {
+  .c-photo-grid-new { grid-template-columns: repeat(3, 1fr); }
+}
+.c-photo-item {
+  aspect-ratio: 1; border-radius: 0;
+  overflow: hidden; background: #ddd5c8;
+  position: relative; cursor: pointer;
+}
+.c-photo-item img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform .35s;
+}
+.c-photo-item:hover img { transform: scale(1.04); }
+.c-photo-save-overlay {
+  position: absolute; inset: 0;
+  background: rgba(46,36,32,0);
+  display: flex; align-items: flex-end;
+  justify-content: center; padding-bottom: 12px;
+  transition: background .2s;
+}
+.c-photo-item:hover .c-photo-save-overlay { background: rgba(46,36,32,.32); }
+.c-photo-save-btn {
+  opacity: 0; background: rgba(255,255,255,.92); border: none;
+  border-radius: 2px; color: #2e2420;
+  font-size: 12px; padding: 6px 18px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 400;
+  letter-spacing: .06em;
+  transition: opacity .18s;
+}
+.c-photo-item:hover .c-photo-save-btn { opacity: 1; }
+@media (hover: none) {
+  .c-photo-save-overlay {
+    background: linear-gradient(to top, rgba(46,36,32,.4) 0%, transparent 50%);
+  }
+  .c-photo-save-btn { opacity: 1; }
+}
+
+/* ── まとめてDLエリア ── */
+.c-dl-card {
+  background: #f0ebe3;
+  border-radius: 4px;
+  padding: 28px 24px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.c-dl-card-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px; font-style: italic;
+  letter-spacing: .24em; color: #b09a86;
+  display: block; margin-bottom: 6px;
+}
+.c-dl-card-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 18px; color: #2e2420;
+  margin-bottom: 10px;
+}
+.c-dl-card-note {
+  font-size: 13px; color: #9a8a7e;
+  line-height: 1.9; margin-bottom: 20px;
+}
+
+/* ── フッター ── */
+.c-footer-new {
+  text-align: center;
+  padding: 40px 0 20px;
+  border-top: 1px solid #ddd5c8;
+}
+.c-footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-style: italic; font-weight: 300;
+  color: #a08c78; display: block;
+  letter-spacing: .14em; margin-bottom: 6px;
+}
+.c-footer-location {
+  font-size: 10px; color: #c4b4a4;
+  letter-spacing: .22em;
+}
+
+/* ===========================================
+   DUMMY DATA notice
+=========================================== */
+.dummy-notice { background: #fff3e0; border: 1px solid #ffe0b2; border-radius: var(--r-md); padding: 10px 14px; font-size: 13px; color: #8b6020; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ============================
+     HOME
+============================= -->
+<!-- ============================
+     ADMIN LOGIN SCREEN
+============================= -->
+<div id="screen-admin-login" class="screen" style="display:none">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px">
+    <div style="width:100%;max-width:360px">
+      <div style="text-align:center;margin-bottom:32px">
+        <span style="font-family:'Shippori Mincho',serif;font-size:24px;color:var(--accent-d);display:block;margin-bottom:8px">mame photo</span>
+        <p style="font-size:13px;color:var(--faint);letter-spacing:.1em">GALLERY MANAGEMENT</p>
+      </div>
+      <div class="card fu">
+        <p style="font-family:'Shippori Mincho',serif;font-size:18px;color:var(--text);margin-bottom:6px">管理者ログイン</p>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:20px;line-height:1.7">管理者パスワードを入力してください</p>
+        <div class="fg">
+          <label>パスワード</label>
+          <input id="admin-pw-input" type="password" placeholder="パスワードを入力" autocomplete="current-password"
+            style="font-size:18px"
+            onkeydown="if(event.key==='Enter')checkAdminPw()" />
+        </div>
+        <p id="admin-pw-error" style="color:var(--pink);font-size:13px;margin-bottom:12px;display:none">パスワードが違います</p>
+        <button class="btn btn-main btn-full" onclick="checkAdminPw()">ログイン</button>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);text-align:center">
+          <button onclick="showAdminSetup()" style="background:none;border:none;font-size:12px;color:var(--faint);cursor:pointer;font-family:'Noto Sans JP',sans-serif">
+            パスワードを変更・初期化する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     ADMIN SETUP SCREEN
+============================= -->
+<div id="screen-admin-setup" class="screen" style="display:none">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px">
+    <div style="width:100%;max-width:360px">
+      <div style="text-align:center;margin-bottom:32px">
+        <span style="font-family:'Shippori Mincho',serif;font-size:24px;color:var(--accent-d);display:block;margin-bottom:8px">mame photo</span>
+        <p style="font-size:13px;color:var(--faint);letter-spacing:.1em">SETUP</p>
+      </div>
+      <div class="card fu">
+        <p style="font-family:'Shippori Mincho',serif;font-size:18px;color:var(--text);margin-bottom:6px" id="setup-title">管理者パスワードを設定</p>
+        <p style="font-size:13px;color:var(--sub);margin-bottom:20px;line-height:1.7" id="setup-note">はじめに管理者パスワードを設定してください。このパスワードは管理画面へのログインに使用します。</p>
+        <div class="fg">
+          <label>新しいパスワード</label>
+          <input id="setup-pw1" type="password" placeholder="パスワードを入力" style="font-size:18px" />
+        </div>
+        <div class="fg">
+          <label>確認（もう一度入力）</label>
+          <input id="setup-pw2" type="password" placeholder="もう一度入力" style="font-size:18px"
+            onkeydown="if(event.key==='Enter')saveAdminPw()" />
+        </div>
+        <p id="setup-error" style="color:var(--pink);font-size:13px;margin-bottom:12px;display:none"></p>
+        <button class="btn btn-main btn-full" onclick="saveAdminPw()">パスワードを設定する</button>
+        <div style="margin-top:12px;text-align:center" id="setup-cancel-wrap">
+          <button onclick="showAdminLogin()" style="background:none;border:none;font-size:12px;color:var(--faint);cursor:pointer;font-family:'Noto Sans JP',sans-serif">
+            キャンセル
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-home" class="screen">
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <span class="nav-logo">mame photo</span>
+      <button class="btn btn-main btn-sm" onclick="goNew()">+ 新しいまめ便</button>
+    </div>
+  </nav>
+  <div class="home-hero">
+    <span class="home-logo">mame photo</span>
+    <p class="home-tagline">GALLERY DELIVERY</p>
+    <div class="home-divider"></div>
+  </div>
+  <div class="cases-section">
+    <div class="cases-header">
+      <h2>まめ便一覧</h2>
+    </div>
+    <div class="cases-grid" id="cases-grid"></div>
+  </div>
+</div>
+
+<!-- ============================
+     NEW CASE
+============================= -->
+<div id="screen-new" class="screen">
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <button class="btn-back" onclick="go('home')">← 一覧に戻る</button>
+      <span class="nav-title">新しいまめ便を作成</span>
+      <span style="width:80px"></span>
+    </div>
+  </nav>
+  <div class="admin-wrap" style="padding:24px 16px 80px">
+    <div class="card fu">
+      <h2 class="mincho" style="font-size:22px;color:var(--accent-d);margin-bottom:24px">新しいまめ便を作成</h2>
+      <div class="fg">
+        <label>お客様名</label>
+        <input id="n-client" type="text" placeholder="例：田中様" />
+      </div>
+      <div class="fg">
+        <label>お子様名</label>
+        <input id="n-child" type="text" placeholder="例：太郎くん" />
+      </div>
+      <div class="fg">
+        <label>撮影タイトル</label>
+        <input id="n-title" type="text" placeholder="例：ハーフバースデー撮影" />
+      </div>
+      <div class="fg">
+        <label>撮影日</label>
+        <input id="n-date" type="date" />
+      </div>
+      <div class="fg">
+        <label>GoogleドライブフォルダURL</label>
+        <input id="n-folder" type="text" placeholder="https://drive.google.com/drive/folders/xxxxx" />
+        <p class="fg-hint">フォルダを「リンクを知っている全員が閲覧可」に設定してからURLを貼り付けてください。</p>
+      </div>
+      <div class="fg">
+        <label>保存期限</label>
+        <input id="n-expiry" type="date" />
+        <p class="fg-hint">期限を過ぎると閲覧できなくなります。（表示のみ・自動削除はされません）</p>
+      </div>
+      <div class="fg">
+        <label>パスワード（任意）</label>
+        <input id="n-pw" type="text" placeholder="例：tanaka2024" />
+        <p class="fg-hint">設定するとお客様がパスワードを入力して閲覧します。</p>
+      </div>
+      <div class="fg">
+        <label>お客様へのメッセージ</label>
+        <textarea id="n-msg" placeholder="素敵なお時間をありがとうございました。たくさんの笑顔を撮らせていただき、私もとても幸せな時間でした。"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px">
+        <button class="btn btn-sub" onclick="go('home')">キャンセル</button>
+        <button class="btn btn-main" onclick="createCase()">作成する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     EDIT (管理)
+============================= -->
+<div id="screen-edit" class="screen">
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <button class="btn-back" onclick="go('home')">← 一覧</button>
+      <span class="nav-title" id="e-nav-title"></span>
+      <button class="btn btn-main btn-sm" onclick="go('customer')">お客様画面 →</button>
+    </div>
+  </nav>
+  <div class="edit-layout">
+    <!-- 左：案件情報 -->
+    <div>
+      <div class="card fu">
+        <h2 class="edit-title" id="e-title"></h2>
+        <p class="edit-date"  id="e-date"></p>
+
+        <div class="tip" style="margin-bottom:20px">
+          <strong>ファイルIDの取得方法</strong><br>
+          Googleドライブで写真を右クリック →「共有」→「リンクを知っている全員」→「リンクをコピー」<br>
+          <code>drive.google.com/file/d/<b style="color:var(--accent-d)">★ここ★</b>/view</code> の★がIDです
+        </div>
+
+        <div class="row-between">
+          <span class="sec-label" style="margin-bottom:0">写真を追加（手動）</span>
+          <span class="badge badge-accent" id="e-count">0枚</span>
+        </div>
+        <div class="add-row" style="margin-top:10px">
+          <input id="a-id" type="text" placeholder="ファイルID" />
+          <input id="a-name" class="short" type="text" placeholder="名前（任意）" />
+          <button class="btn btn-sub btn-sm" onclick="addPhoto()">追加</button>
+        </div>
+        <div class="photo-list" id="photo-list"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <span class="sec-label">お客様共有URL</span>
+        <div class="url-box" id="e-url"></div>
+        <button class="btn btn-outline btn-sm" onclick="copyUrl()">URLをコピー</button>
+      </div>
+    </div>
+
+    <!-- 右：フォルダ情報 -->
+    <div>
+      <div class="card fu" style="animation-delay:.08s">
+        <h3 class="mincho" style="font-size:18px;color:var(--text);margin-bottom:16px">Googleドライブ連携</h3>
+        <div class="fg">
+          <label>フォルダURL</label>
+          <input id="e-folder" type="text" placeholder="https://drive.google.com/drive/folders/xxxxx" />
+          <p class="fg-hint">変更する場合は新しいURLを入力して「更新」を押してください。</p>
+        </div>
+        <div id="folder-id-display" style="display:none;margin-bottom:14px">
+          <span class="sec-label">抽出されたフォルダID</span>
+          <div class="url-box" id="folder-id-text"></div>
+        </div>
+        <button class="btn btn-sub btn-sm" onclick="updateFolder()" style="margin-bottom:12px">フォルダ情報を更新</button>
+
+        <hr class="sep">
+        <div id="drive-status" class="dummy-notice" style="display:none"></div>
+        <button class="btn btn-main btn-sm btn-full" onclick="loadPhotosFromFolder()" id="load-drive-btn">📂 フォルダから写真を読み込む</button>
+        <button class="btn btn-outline btn-sm btn-full" onclick="loadDummyPhotos()" style="margin-top:8px">ダミー写真で表示確認</button>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 class="mincho" style="font-size:18px;color:var(--text);margin-bottom:16px">案件情報</h3>
+        <div class="fg">
+          <label>お客様名</label>
+          <input id="e-client" type="text" />
+        </div>
+        <div class="fg">
+          <label>お子様名</label>
+          <input id="e-child" type="text" />
+        </div>
+        <div class="fg">
+          <label>撮影タイトル</label>
+          <input id="e-shoot-title" type="text" />
+        </div>
+        <div class="fg">
+          <label>保存期限</label>
+          <input id="e-expiry" type="date" />
+        </div>
+        <div class="fg">
+          <label>パスワード</label>
+          <input id="e-pw" type="text" placeholder="（なし）" />
+        </div>
+        <div class="fg">
+          <label>メッセージ</label>
+          <textarea id="e-msg"></textarea>
+        </div>
+        <button class="btn btn-main btn-sm" onclick="saveCase()">保存する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     CUSTOMER SCREEN（お客様画面）
+============================= -->
+<div id="screen-customer" class="screen">
+  <div class="c-page">
+
+    <!-- ファーストビュー -->
+    <div class="c-fv">
+      <span class="c-fv-brand">mame photo</span>
+      <span class="c-fv-en">Your little story is ready.</span>
+      <h1 class="c-fv-ja">お写真のご用意が<br>できました</h1>
+      <p class="c-fv-sub">ご家族だけで、ゆっくりご覧ください</p>
+    </div>
+
+    <!-- メイン写真 -->
+    <div class="c-main-photo" id="c-cover">
+      <img src="https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=800&q=80" alt="撮影写真" />
+    </div>
+
+    <!-- お届け内容 -->
+    <div class="c-section">
+      <span class="c-section-en">Delivery Details</span>
+      <p class="c-section-ja">お届け内容</p>
+      <div class="c-details">
+        <div class="c-detail-row">
+          <span class="c-detail-label">撮影内容</span>
+          <span class="c-detail-value" id="c-shoot-title">—</span>
+        </div>
+        <div class="c-detail-row">
+          <span class="c-detail-label">撮影日</span>
+          <span class="c-detail-value" id="c-date">—</span>
+        </div>
+        <div class="c-detail-row">
+          <span class="c-detail-label">お名前</span>
+          <span class="c-detail-value" id="c-client">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 保存期限 -->
+    <div class="c-section" id="c-expiry-card">
+      <span class="c-section-en">Download Period</span>
+      <p class="c-section-ja">保存期限</p>
+      <div class="c-expiry-wrap">
+        <span class="c-expiry-date-text" id="c-expiry-date">—</span>
+        <p class="c-expiry-note">期限を過ぎると閲覧できなくなります。<br>お早めに保存をお願いいたします。</p>
+      </div>
+    </div>
+
+    <!-- メッセージ -->
+    <div class="c-section" id="c-msg-card">
+      <span class="c-section-en">Message</span>
+      <p class="c-section-ja">まめフォトより</p>
+      <div class="c-message-wrap">
+        <p class="c-message-body" id="c-msg"></p>
+      </div>
+    </div>
+
+    <!-- パスワード -->
+    <div class="c-pw-wrap" id="c-pw-section" style="display:none">
+      <span class="c-pw-en">Password Required</span>
+      <h2 class="c-pw-title">お写真を受け取る</h2>
+      <p class="c-pw-note">パスワードを入力してください</p>
+      <div class="c-pw-row">
+        <input class="c-pw-input" id="c-pw-input" type="password" placeholder="パスワードを入力" autocomplete="off" />
+        <button class="c-cta-btn" style="width:auto;padding:0 22px;font-size:15px;min-height:52px" onclick="checkPw()">開く</button>
+      </div>
+      <p class="c-pw-error" id="pw-error">パスワードが違います</p>
+    </div>
+
+    <!-- CTAボタン（パスワードなし） -->
+    <div class="c-cta-wrap" id="c-open-btn-wrap">
+      <button class="c-cta-btn" onclick="openGallery()">
+        お写真を受け取る
+        <span class="c-cta-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- ギャラリー -->
+    <div id="c-gallery" style="display:none">
+      <div class="c-section">
+        <span class="c-section-en">Your Photos</span>
+        <p class="c-section-ja">お写真一覧 <span id="c-photo-count" style="font-size:14px;color:#b09070;font-family:'Noto Sans JP',sans-serif;font-weight:300"></span></p>
+      </div>
+
+      <!-- まとめてDL -->
+      <div class="c-dl-card" id="c-dl-all-wrap">
+        <span class="c-dl-card-en">Save All</span>
+        <p class="c-dl-card-title">まとめて保存する</p>
+        <p class="c-dl-card-note" id="c-dl-all-note"></p>
+        <button class="c-cta-btn" id="c-drive-btn" onclick="dlAllOrDrive()">
+          まとめてダウンロード
+          <span class="c-cta-arrow">↓</span>
+        </button>
+      </div>
+
+      <!-- グリッド -->
+      <div class="c-photo-grid-new" id="c-photo-grid"></div>
+
+      <!-- フッター -->
+      <div class="c-footer-new">
+        <span class="c-footer-brand">mame photo</span>
+        <span class="c-footer-location">HIGASHIKURUME, TOKYO</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ライトボックス -->
+<div id="lightbox">
+  <button class="lb-close" onclick="closeLb()">×</button>
+  <img id="lb-img" src="" alt="" />
+  <button class="lb-dl" id="lb-dl-btn" onclick="lbDownload()">↓ この写真を保存</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==============================
+   GAS API
+============================== */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwtqajoVlUihGPgVe1yk0g9XTvsZMRX9BdRBkGImAIOcLpSNZ-rqX3-qQ-87fo-Q2NJkw/exec';
+
+async function gasGet(params) {
+  const url = GAS_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  return res.json();
+}
+
+async function gasPost(data) {
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+/* ==============================
+   STATE
+============================== */
+let cases = JSON.parse(localStorage.getItem('mp4') || '[]');
+let cur = null;
+let lbCurrentId = null;
+let lbCurrentName = null;
+
+async function save() {
+  const c = gc(); if (!c) return;
+  // ローカルにも保存
+  localStorage.setItem('mp4', JSON.stringify(cases));
+  // GASにも保存
+  try {
+    await gasPost({ action: 'save', case: c });
+  } catch(e) {
+    console.warn('GAS save error:', e);
+  }
+}
+
+function saveLocal() {
+  localStorage.setItem('mp4', JSON.stringify(cases));
+}
+
+function gc() { return cases[cur]; }
+
+async function loadAllCases() {
+  try {
+    const data = await gasGet({ action: 'getAll' });
+    if (Array.isArray(data)) {
+      cases = data;
+      saveLocal();
+    }
+  } catch(e) {
+    console.warn('GAS load error, using local cache:', e);
+  }
+}
+
+async function loadOneCase(id) {
+  try {
+    const data = await gasGet({ action: 'getOne', id });
+    if (data && data.id) return data;
+  } catch(e) {
+    console.warn('GAS getOne error:', e);
+  }
+  return null;
+}
+
+/* ==============================
+   TOAST
+============================== */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ==============================
+   SCREEN ROUTING
+============================== */
+function go(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + s).classList.add('active');
+  window.scrollTo(0, 0);
+  if (s === 'home')     renderHome();
+  if (s === 'edit')     renderEdit();
+  if (s === 'customer') renderCustomer();
+}
+function goNew() { go('new'); }
+
+/* ==============================
+   PHASE 2: FOLDER ID EXTRACTION
+============================== */
+function extractFolderId(url) {
+  if (!url) return null;
+  // パターン1: /drive/folders/FOLDER_ID
+  const m1 = url.match(/\/drive\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  // パターン2: ?id=FOLDER_ID
+  const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  // パターン3: そのままIDっぽい文字列
+  const m3 = url.match(/^([a-zA-Z0-9_-]{25,})$/);
+  if (m3) return m3[1];
+  return null;
+}
+
+/* ==============================
+   HOME
+============================== */
+async function renderHome() {
+  const grid = document.getElementById('cases-grid');
+  grid.innerHTML = '<p style="text-align:center;padding:3rem 0;color:var(--faint);font-size:14px">読み込み中…</p>';
+  await loadAllCases();
+  let h = '';
+  cases.forEach((c, i) => {
+    const photos = c.photos || [];
+    const thumb = photos[0]
+      ? `<img src="https://drive.google.com/thumbnail?id=${photos[0].id}&sz=w300" loading="lazy" onerror="this.style.display='none'" />`
+      : `<div class="case-thumb-ph">ま</div>`;
+    h += `<div class="case-card fu" style="animation-delay:${i * .05}s" onclick="openCase(${i})">
+      <div class="case-thumb">${thumb}</div>
+      <div class="case-info">
+        <div class="case-name">${c.shootTitle || c.clientName || '無題'}</div>
+        <div class="case-meta">${c.date || ''}${c.date && photos.length ? ' · ' : ''}${photos.length ? photos.length + '枚' : ''}</div>
+      </div>
+    </div>`;
+  });
+  h += `<div class="new-case-card fu" style="animation-delay:${cases.length * .05}s" onclick="goNew()">
+    <div class="new-case-plus">+</div>
+    <span class="new-case-label">新しいまめ便</span>
+  </div>`;
+  grid.innerHTML = h;
+}
+
+function openCase(i) { cur = i; go('edit'); }
+
+/* ==============================
+   CREATE
+============================== */
+function createCase() {
+  const clientName = document.getElementById('n-client').value.trim();
+  const shootTitle = document.getElementById('n-title').value.trim();
+  if (!clientName && !shootTitle) { toast('お客様名または撮影タイトルを入力してください'); return; }
+  const folderUrl = document.getElementById('n-folder').value.trim();
+  const folderId  = extractFolderId(folderUrl);
+  const c = {
+    id:          'mp_' + Date.now(),
+    clientName,
+    childName:   document.getElementById('n-child').value.trim(),
+    shootTitle,
+    date:        document.getElementById('n-date').value,
+    folderUrl,
+    folderId,
+    expiry:      document.getElementById('n-expiry').value,
+    password:    document.getElementById('n-pw').value.trim(),
+    message:     document.getElementById('n-msg').value.trim(),
+    photos:      [],
+  };
+  cases.unshift(c); save();
+  ['n-client','n-child','n-title','n-date','n-folder','n-expiry','n-pw','n-msg'].forEach(id => document.getElementById(id).value = '');
+  cur = 0; go('edit');
+}
+
+/* ==============================
+   EDIT
+============================== */
+function renderEdit() {
+  const c = gc(); if (!c) return;
+  const displayName = c.shootTitle || c.clientName || '無題';
+  document.getElementById('e-nav-title').textContent = displayName;
+  document.getElementById('e-title').textContent = displayName;
+  document.getElementById('e-date').textContent  = c.date || '';
+  document.getElementById('e-count').textContent  = (c.photos || []).length + '枚';
+  document.getElementById('e-url').textContent    = location.origin + location.pathname + '?id=' + c.id;
+  document.getElementById('e-folder').value       = c.folderUrl || '';
+  document.getElementById('e-client').value       = c.clientName || '';
+  document.getElementById('e-child').value        = c.childName  || '';
+  document.getElementById('e-shoot-title').value  = c.shootTitle || '';
+  document.getElementById('e-expiry').value       = c.expiry  || '';
+  document.getElementById('e-pw').value           = c.password || '';
+  document.getElementById('e-msg').value          = c.message  || '';
+
+  // フォルダID表示
+  if (c.folderId) {
+    document.getElementById('folder-id-display').style.display = 'block';
+    document.getElementById('folder-id-text').textContent = c.folderId;
+  }
+
+  // 写真リスト
+  document.getElementById('photo-list').innerHTML = (c.photos || []).map((p, i) => `
+    <div class="photo-row">
+      <img class="p-thumb" src="https://drive.google.com/thumbnail?id=${p.id}&sz=w80" onerror="this.style.background='var(--bg-soft)';this.removeAttribute('src')" />
+      <div class="p-info"><div class="p-name">${p.name}</div><div class="p-id">${p.id}</div></div>
+      <button class="del-btn" onclick="removePhoto(${i})">×</button>
+    </div>`).join('');
+}
+
+function updateFolder() {
+  const c = gc(); if (!c) return;
+  const url = document.getElementById('e-folder').value.trim();
+  const folderId = extractFolderId(url);
+  c.folderUrl = url;
+  c.folderId  = folderId;
+  save(); renderEdit();
+  if (folderId) {
+    toast('フォルダID: ' + folderId);
+  } else {
+    toast('URLからフォルダIDを取得できませんでした');
+  }
+}
+
+function saveCase() {
+  const c = gc(); if (!c) return;
+  c.clientName  = document.getElementById('e-client').value.trim();
+  c.childName   = document.getElementById('e-child').value.trim();
+  c.shootTitle  = document.getElementById('e-shoot-title').value.trim();
+  c.expiry      = document.getElementById('e-expiry').value;
+  c.password    = document.getElementById('e-pw').value.trim();
+  c.message     = document.getElementById('e-msg').value.trim();
+  const url     = document.getElementById('e-folder').value.trim();
+  c.folderUrl   = url;
+  c.folderId    = extractFolderId(url);
+  save(); toast('保存しました ✓');
+}
+
+function addPhoto() {
+  const idEl = document.getElementById('a-id');
+  const nameEl = document.getElementById('a-name');
+  const id = idEl.value.trim();
+  if (!id) { toast('ファイルIDを入力してください'); return; }
+  const c = gc(); if (!c.photos) c.photos = [];
+  const name = nameEl.value.trim() || 'photo_' + (c.photos.length + 1).toString().padStart(2, '0');
+  c.photos.push({ id, name }); save();
+  idEl.value = ''; nameEl.value = '';
+  renderEdit(); toast('追加しました ✓');
+}
+
+function removePhoto(i) { const c = gc(); c.photos.splice(i, 1); save(); renderEdit(); }
+
+function copyUrl() {
+  const url = document.getElementById('e-url').textContent;
+  navigator.clipboard.writeText(url).then(() => toast('URLをコピーしました ✓')).catch(() => toast('コピーできませんでした'));
+}
+
+/* ==============================
+   PHASE 3: GOOGLE DRIVE API
+============================== */
+const GOOGLE_API_KEY = 'AIzaSyAlxtIQL5HcnGROl2H17Pt1qG5SWVuZ5D8';
+
+async function loadPhotosFromDrive(folderId) {
+  const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents&fields=files(id,name,mimeType,thumbnailLink,webViewLink,webContentLink)&orderBy=name&key=${GOOGLE_API_KEY}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Drive API error: ' + res.status);
+  const data = await res.json();
+  return data.files || [];
+}
+
+async function loadPhotosFromFolder() {
+  const c = gc(); if (!c) return;
+  const folderId = c.folderId;
+  if (!folderId) { toast('フォルダURLを入力して「フォルダ情報を更新」を押してください'); return; }
+
+  const btn = document.getElementById('load-drive-btn');
+  const status = document.getElementById('drive-status');
+  btn.textContent = '読み込み中…'; btn.disabled = true;
+  status.style.display = 'none';
+
+  try {
+    const files = await loadPhotosFromDrive(folderId);
+    if (!files.length) {
+      status.style.display = 'block';
+      status.textContent = '⚠️ 写真が見つかりませんでした。フォルダの共有設定を「リンクを知っている全員が閲覧可」にしてください。';
+    } else {
+      const zipFiles   = files.filter(f => f.mimeType === 'application/zip' || f.name.endsWith('.zip'));
+      const photoFiles = files.filter(f => f.mimeType && f.mimeType.startsWith('image/'));
+      c.photos  = photoFiles.map(f => ({
+        id:       f.id,
+        name:     f.name,
+        thumbUrl: f.thumbnailLink ? f.thumbnailLink.replace('=s220', '=s400') : '',
+        dlUrl:    f.webContentLink || '',
+      }));
+      c.zipFile = zipFiles[0] ? { id: zipFiles[0].id, name: zipFiles[0].name } : null;
+      save(); renderEdit();
+      toast(photoFiles.length + '枚の写真を読み込みました ✓' + (c.zipFile ? '（ZIPあり）' : ''));
+    }
+  } catch (err) {
+    status.style.display = 'block';
+    status.textContent = '⚠️ 読み込みに失敗しました。フォルダの共有設定を確認してください。（' + err.message + '）';
+  } finally {
+    btn.textContent = '📂 フォルダから写真を読み込む'; btn.disabled = false;
+  }
+}
+
+/* ==============================
+   DUMMY PHOTOS (確認用)
+============================== */
+const DUMMY_IDS = [
+  { id: 'dummy1', name: 'sample_01.jpg', thumbUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=70' },
+  { id: 'dummy2', name: 'sample_02.jpg', thumbUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=400&q=70' },
+  { id: 'dummy3', name: 'sample_03.jpg', thumbUrl: 'https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=400&q=70' },
+  { id: 'dummy4', name: 'sample_04.jpg', thumbUrl: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=400&q=70' },
+  { id: 'dummy5', name: 'sample_05.jpg', thumbUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=400&q=70' },
+  { id: 'dummy6', name: 'sample_06.jpg', thumbUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=70' },
+];
+
+function loadDummyPhotos() {
+  const c = gc(); if (!c) return;
+  c.photos = DUMMY_IDS.map(d => ({ ...d, isDummy: true }));
+  save(); renderEdit();
+  toast('ダミー写真を読み込みました ✓');
+}
+
+/* ==============================
+   CUSTOMER SCREEN
+============================== */
+function renderCustomer() {
+  const c = gc(); if (!c) return;
+
+  // タイトル・情報
+  document.getElementById('c-shoot-title').textContent = c.shootTitle || '撮影ギャラリー';
+  const clientStr = [c.clientName, c.childName].filter(Boolean).join(' ・ ');
+  document.getElementById('c-client').textContent = clientStr || '—';
+  document.getElementById('c-date').textContent   = c.date ? formatDate(c.date) : '—';
+
+  // 保存期限
+  if (c.expiry) {
+    document.getElementById('c-expiry-date').textContent = formatDate(c.expiry) + 'まで';
+    document.getElementById('c-expiry-card').style.display = 'block';
+  } else {
+    document.getElementById('c-expiry-card').style.display = 'none';
+  }
+
+  // メッセージ
+  document.getElementById('c-msg').textContent = c.message || '';
+  document.getElementById('c-msg-card').style.display = c.message ? 'block' : 'none';
+
+  // 表紙（写真があれば1枚目）
+  const photos = c.photos || [];
+  if (photos[0] && !photos[0].isDummy) {
+    document.querySelector('#c-cover img').src = `https://drive.google.com/thumbnail?id=${photos[0].id}&sz=w800`;
+  }
+
+  // パスワード
+  const hasPw = !!c.password;
+  document.getElementById('c-pw-section').style.display    = hasPw ? 'block' : 'none';
+  document.getElementById('c-open-btn-wrap').style.display = hasPw ? 'none'  : 'block';
+  document.getElementById('c-gallery').style.display       = 'none';
+  updateDlAllButton();
+  if (!hasPw) openGallery();
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  const d = new Date(str);
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function checkPw() {
+  const c = gc(); if (!c) return;
+  const input = document.getElementById('c-pw-input').value;
+  if (input === c.password) {
+    document.getElementById('c-pw-section').style.display = 'none';
+    document.getElementById('pw-error').style.display = 'none';
+    openGallery();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+  }
+}
+
+function openGallery() {
+  const c = gc(); if (!c) return;
+  document.getElementById('c-open-btn-wrap').style.display = 'none';
+  document.getElementById('c-gallery').style.display = 'block';
+  renderGallery();
+}
+
+function renderGallery() {
+  const c = gc(); if (!c) return;
+  const photos = c.photos || [];
+  document.getElementById('c-photo-count').textContent = photos.length + '枚';
+  const grid = document.getElementById('c-photo-grid');
+  if (!photos.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem 0;color:var(--faint);font-size:15px">写真がありません</p>';
+    return;
+  }
+  grid.innerHTML = photos.map((p, i) => {
+    const thumb = p.isDummy ? p.thumbUrl : `https://drive.google.com/thumbnail?id=${p.id}&sz=w400`;
+    return `<div class="c-photo-item" onclick="openLb('${p.id || p.name}','${p.name}','${thumb}')">
+      <img src="${thumb}" alt="${p.name}" loading="lazy" />
+      <div class="c-photo-save-overlay">
+        <button class="c-photo-save-btn" onclick="event.stopPropagation();dlOne('${p.id || ''}','${p.name}','${thumb}')">保存</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==============================
+   DOWNLOAD
+============================== */
+function dlOne(id, name, fallbackUrl) {
+  const url = id ? `https://drive.google.com/uc?export=download&id=${id}` : fallbackUrl;
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.target = '_blank'; a.click();
+  toast('ダウンロードを開始しました');
+}
+
+function openDriveFolder() {
+  const c = gc(); if (!c) return;
+  if (c.folderUrl) {
+    window.open(c.folderUrl, "_blank");
+  } else {
+    toast("フォルダURLが設定されていません");
+  }
+}
+
+function dlAllOrDrive() {
+  const c = gc(); if (!c) return;
+  if (c.zipFile && c.zipFile.id) {
+    dlOne(c.zipFile.id, c.zipFile.name, '');
+  } else {
+    openDriveFolder();
+  }
+}
+
+function updateDlAllButton() {
+  const c = gc(); if (!c) return;
+  const note = document.getElementById('c-dl-all-note');
+  const btn  = document.getElementById('c-drive-btn');
+  if (!note || !btn) return;
+  if (c.zipFile && c.zipFile.id) {
+    note.textContent = 'ZIPファイルをそのままダウンロードできます。';
+    btn.textContent  = '📦 まとめてダウンロード（ZIP）';
+  } else {
+    note.textContent = 'Googleドライブを開いて、右上の「︙」→「ダウンロード」でZIPとして保存できます。';
+    btn.textContent  = 'Googleドライブで一括保存 →';
+  }
+}
+
+async function dlAll() {
+  const c = gc(); if (!c) return;
+  const photos = c.photos || [];
+  if (!photos.length) { toast('写真がありません'); return; }
+
+  toast('ZIPを作成中… しばらくお待ちください');
+
+  // JSZipを動的に読み込む
+  if (!window.JSZip) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  const zip = new JSZip();
+  const folder = zip.folder(c.shootTitle || 'mamephoto');
+  let done = 0;
+
+  await Promise.all(photos.map(async (p) => {
+    try {
+      const url = p.isDummy
+        ? p.thumbUrl
+        : `https://drive.google.com/uc?export=download&id=${p.id}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const ext = blob.type.includes('png') ? '.png' : '.jpg';
+      const fname = p.name.includes('.') ? p.name : p.name + ext;
+      folder.file(fname, blob);
+      done++;
+      toast(`読み込み中… ${done}/${photos.length}枚`);
+    } catch (e) {
+      console.warn('skip:', p.name, e);
+    }
+  }));
+
+  if (done === 0) {
+    toast('⚠️ ダウンロードできませんでした。1枚ずつ保存をお試しください。');
+    return;
+  }
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (c.shootTitle || 'mamephoto') + '.zip';
+  a.click();
+  toast('✓ ZIP(' + done + '枚)のダウンロードを開始しました');
+}
+
+/* ==============================
+   LIGHTBOX
+============================== */
+function openLb(id, name, thumbUrl) {
+  lbCurrentId   = id;
+  lbCurrentName = name;
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lb-img');
+  img.src = id && !id.startsWith('dummy') ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : thumbUrl;
+  lb.classList.add('open');
+}
+function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+function lbDownload() { dlOne(lbCurrentId || '', lbCurrentName || 'photo', document.getElementById('lb-img').src); }
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLb(); });
+
+/* ==============================
+   URL PARAM ROUTING
+   ?id=xxx でお客様画面を直接表示
+============================== */
+/* ==============================
+   ADMIN AUTH
+============================== */
+const ADMIN_PW_KEY = 'mp_admin_pw';
+const ADMIN_SESSION_KEY = 'mp_admin_session';
+
+function getAdminPw() { return localStorage.getItem(ADMIN_PW_KEY); }
+function isAdminLoggedIn() { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; }
+function adminLogout() { sessionStorage.removeItem(ADMIN_SESSION_KEY); }
+
+function showAdminLogin() {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-admin-login').style.display = '';
+  document.getElementById('screen-admin-login').classList.add('active');
+  document.getElementById('admin-pw-error').style.display = 'none';
+  setTimeout(() => document.getElementById('admin-pw-input').focus(), 100);
+}
+
+function showAdminSetup() {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-admin-setup').style.display = '';
+  document.getElementById('screen-admin-setup').classList.add('active');
+  document.getElementById('setup-pw1').value = '';
+  document.getElementById('setup-pw2').value = '';
+  document.getElementById('setup-error').style.display = 'none';
+  const hasPw = !!getAdminPw();
+  document.getElementById('setup-title').textContent = hasPw ? 'パスワードを変更' : '管理者パスワードを設定';
+  document.getElementById('setup-note').textContent = hasPw
+    ? '新しいパスワードを入力してください。'
+    : 'はじめに管理者パスワードを設定してください。';
+  document.getElementById('setup-cancel-wrap').style.display = hasPw ? 'block' : 'none';
+  setTimeout(() => document.getElementById('setup-pw1').focus(), 100);
+}
+
+function checkAdminPw() {
+  const input = document.getElementById('admin-pw-input').value;
+  const stored = getAdminPw();
+  if (input === stored) {
+    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    document.getElementById('admin-pw-input').value = '';
+    document.getElementById('screen-admin-login').classList.remove('active');
+    document.getElementById('screen-admin-login').style.display = 'none';
+    renderHome();
+    document.getElementById('screen-home').classList.add('active');
+  } else {
+    document.getElementById('admin-pw-error').style.display = 'block';
+    document.getElementById('admin-pw-input').value = '';
+    document.getElementById('admin-pw-input').focus();
+  }
+}
+
+function saveAdminPw() {
+  const pw1 = document.getElementById('setup-pw1').value;
+  const pw2 = document.getElementById('setup-pw2').value;
+  const err = document.getElementById('setup-error');
+  if (!pw1) { err.textContent = 'パスワードを入力してください'; err.style.display = 'block'; return; }
+  if (pw1.length < 4) { err.textContent = '4文字以上で設定してください'; err.style.display = 'block'; return; }
+  if (pw1 !== pw2) { err.textContent = 'パスワードが一致しません'; err.style.display = 'block'; return; }
+  localStorage.setItem(ADMIN_PW_KEY, pw1);
+  sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+  document.getElementById('screen-admin-setup').classList.remove('active');
+  document.getElementById('screen-admin-setup').style.display = 'none';
+  renderHome();
+  document.getElementById('screen-home').classList.add('active');
+  toast('パスワードを設定しました ✓');
+}
+
+async function checkUrlParam() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+
+  // お客様画面は認証不要・GASから直接取得
+  if (id) {
+    // まずローカルキャッシュで表示を試みる
+    const localIdx = cases.findIndex(c => c.id === id);
+    if (localIdx >= 0) { cur = localIdx; go('customer'); }
+    else {
+      // ローカルになければローディング表示
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-customer').classList.add('active');
+      document.getElementById('c-fv-brand') && (document.getElementById('c-fv-brand').textContent = '');
+      document.getElementById('c-fv-ja') && (document.getElementById('c-fv-ja').textContent = '読み込み中…');
+    }
+    // GASから最新データを取得
+    const caseData = await loadOneCase(id);
+    if (caseData) {
+      const idx = cases.findIndex(c => c.id === id);
+      if (idx >= 0) { cases[idx] = caseData; cur = idx; }
+      else { cases.push(caseData); cur = cases.length - 1; }
+      saveLocal();
+      go('customer');
+    } else if (localIdx < 0) {
+      document.getElementById('screen-customer').innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f5f0"><div style="text-align:center;padding:2rem;color:#b09a86;font-size:14px;line-height:2;letter-spacing:.08em">お写真が見つかりませんでした。<br>URLをご確認ください。</div></div>';
+    }
+    return;
+  }
+
+  // 管理画面はパスワード必須
+  const stored = getAdminPw();
+  if (!stored) {
+    showAdminSetup();
+    return;
+  }
+  if (!isAdminLoggedIn()) {
+    showAdminLogin();
+    return;
+  }
+  renderHome();
+  document.getElementById('screen-home').classList.add('active');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+checkUrlParam();
+</script>
+</body>
+</html>
